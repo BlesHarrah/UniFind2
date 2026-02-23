@@ -1,0 +1,18 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="512" height="512" rx="120" fill="#2563EB"/>
+  
+  <!-- Magnifying glass handle -->
+  <path d="M340 340L410 410" stroke="white" stroke-width="35" stroke-linecap="round"/>
+  
+  <!-- Magnifying glass circle -->
+  <circle cx="240" cy="240" r="130" stroke="white" stroke-width="35" fill="none"/>
+  
+  <!-- Location pin inside magnifying glass -->
+  <path d="M240 150C206.863 150 180 176.863 180 210C180 243.137 206.863 290 240 290C273.137 290 300 243.137 300 210C300 176.863 273.137 150 240 150Z" fill="white"/>
+  <circle cx="240" cy="210" r="20" fill="#2563EB"/>
+  
+  <!-- Small "+" symbol top right for "found" -->
+  <circle cx="390" cy="122" r="50" fill="white"/>
+  <path d="M390 97V147M365 122H415" stroke="#2563EB" stroke-width="20" stroke-linecap="round"/>
+</svg>

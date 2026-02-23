@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Icon Converter - UniFind</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f3f4f6;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #2563eb;
+      margin-bottom: 10px;
+    }
+    .preview {
+      display: flex;
+      gap: 30px;
+      margin: 30px 0;
+      align-items: flex-start;
+    }
+    .preview-item {
+      text-align: center;
+    }
+    .preview-item img {
+      border: 2px solid #e5e7eb;
+      border-radius: 20px;
+      background: white;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 10px 10px 10px 0;
+      font-weight: 500;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .instructions {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 4px;
+    }
+    .success {
+      background: #f0fdf4;
+      border-left: 4px solid #22c55e;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 4px;
+      display: none;
+    }
+    canvas {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎨 UniFind Icon Converter</h1>
+    <p>Convert the SVG icon to PNG files for your PWA</p>
+
+    <div class="instructions">
+      <strong>📋 Instructions:</strong>
+      <ol>
+        <li>Click the buttons below to download each icon size</li>
+        <li>Save the downloaded files as <code>icon-192.png</code> and <code>icon-512.png</code></li>
+        <li>Place both files in the <code>/public</code> folder of your project</li>
+        <li>Delete the <code>icon-192.png.txt</code> placeholder file</li>
+      </ol>
+    </div>
+
+    <div class="preview">
+      <div class="preview-item">
+        <img id="preview-192" width="192" height="192" alt="192x192 preview">
+        <p><strong>192x192</strong></p>
+        <button onclick="downloadIcon(192)">Download icon-192.png</button>
+      </div>
+      <div class="preview-item">
+        <img id="preview-512" width="256" height="256" alt="512x512 preview">
+        <p><strong>512x512</strong></p>
+        <button onclick="downloadIcon(512)">Download icon-512.png</button>
+      </div>
+    </div>
+
+    <div class="success" id="success">
+      ✅ Icon downloaded! Save it with the correct filename.
+    </div>
+
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <script>
+    // Load the SVG and convert it
+    async function loadSVG() {
+      try {
+        const response = await fetch('/icon.svg');
+        const svgText = await response.text();
+        
+        // Create a blob URL from the SVG
+        const blob = new Blob([svgText], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        
+        // Generate previews
+        generatePreview(url, 192, 'preview-192');
+        generatePreview(url, 512, 'preview-512');
+        
+        return url;
+      } catch (error) {
+        console.error('Error loading SVG:', error);
+        alert('Could not load icon.svg. Make sure the file exists in /public/icon.svg');
+      }
+    }
+
+    function generatePreview(svgUrl, size, elementId) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, size, size);
+        
+        // Show preview
+        document.getElementById(elementId).src = canvas.toDataURL('image/png');
+      };
+      img.src = svgUrl;
+    }
+
+    async function downloadIcon(size) {
+      const response = await fetch('/icon.svg');
+      const svgText = await response.text();
+      const blob = new Blob([svgText], { type: 'image/svg+xml' });
+      const url = URL.createObjectURL(blob);
+      
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.getElementById('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        
+        // Draw white background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+        
+        // Draw the SVG
+        ctx.drawImage(img, 0, 0, size, size);
+        
+        // Convert to PNG and download
+        canvas.toBlob(function(blob) {
+          const downloadUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = downloadUrl;
+          a.download = `icon-${size}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(downloadUrl);
+          
+          // Show success message
+          document.getElementById('success').style.display = 'block';
+          setTimeout(() => {
+            document.getElementById('success').style.display = 'none';
+          }, 3000);
+        }, 'image/png');
+        
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+
+    // Load SVG on page load
+    loadSVG();
+  </script>
+</body>
+</html>
